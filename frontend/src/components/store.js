@@ -17,7 +17,9 @@ const DEFAULT_MARKER = {
 export const useStore = create(
   persist(
     (set, get) => ({
-      // State
+      /* =======================
+         STATE
+      ======================= */
       nodes: [],
       edges: [],
       nodeIDs: {},
@@ -29,9 +31,12 @@ export const useStore = create(
       isAnimated: true,
       isMenuOpen: false,
 
-      // Getters
+      /* =======================
+         GETTERS
+      ======================= */
       getNodes: () => get().nodes,
       getEdges: () => get().edges,
+
       getNodeID: (type) => {
         const newIDs = { ...get().nodeIDs };
         if (newIDs[type] === undefined) {
@@ -42,17 +47,26 @@ export const useStore = create(
         return `${type}-${newIDs[type]}`;
       },
 
-      // Node operations
+      /* =======================
+         NODE OPERATIONS
+      ======================= */
       addNode: (node) => {
         set({
           nodes: [...get().nodes, node],
         });
       },
+
+      // ✅ REQUIRED FOR LOAD PIPELINE
+      setNodes: (nodes) => {
+        set({ nodes });
+      },
+
       onNodesChange: (changes) => {
         set({
           nodes: applyNodeChanges(changes, get().nodes),
         });
       },
+
       updateNodeField: (nodeId, fieldName, fieldValue) => {
         set({
           nodes: get().nodes.map((node) => {
@@ -63,26 +77,34 @@ export const useStore = create(
           }),
         });
       },
+
       removeNode: (nodeId) => {
         set({
           nodes: get().nodes.filter((node) => node.id !== nodeId),
           edges: get().edges.filter(
-            (edge) => edge.source !== nodeId && edge.target !== nodeId,
+            (edge) => edge.source !== nodeId && edge.target !== nodeId
           ),
         });
       },
 
-      // Edge operations
+      /* =======================
+         EDGE OPERATIONS
+      ======================= */
       onEdgesChange: (changes) => {
         set({
           edges: applyEdgeChanges(changes, get().edges),
         });
       },
+
       setEdges: (updater) => {
         set({
-          edges: typeof updater === "function" ? updater(get().edges) : updater,
+          edges:
+            typeof updater === "function"
+              ? updater(get().edges)
+              : updater,
         });
       },
+
       onConnect: (connection) => {
         set({
           edges: addEdge(
@@ -92,21 +114,30 @@ export const useStore = create(
               animated: get().isAnimated,
               markerEnd: DEFAULT_MARKER,
             },
-            get().edges,
+            get().edges
           ),
         });
       },
+
+      /* =======================
+         PIPELINE STATS
+      ======================= */
       setPipelineStats: (stats) =>
         set({
           pipelineStats: stats,
           showConfetti: stats?.is_dag && stats?.is_pipeline,
         }),
+
       setStatsDialogOpen: (isOpen) =>
         set((state) => ({
           isStatsDialogOpen: isOpen,
           pipelineStats: isOpen ? state.pipelineStats : null,
           showConfetti: isOpen ? state.showConfetti : false,
         })),
+
+      /* =======================
+         UI TOGGLES
+      ======================= */
       toggleEdgeType: () =>
         set((state) => {
           const newIsCustomEdge = !state.isCustomEdge;
@@ -131,7 +162,9 @@ export const useStore = create(
             })),
           };
         }),
-      toggleMenu: () => set((state) => ({ isMenuOpen: !state.isMenuOpen })),
+
+      toggleMenu: () =>
+        set((state) => ({ isMenuOpen: !state.isMenuOpen })),
     }),
     {
       name: "pipeline-storage",
@@ -142,6 +175,6 @@ export const useStore = create(
         isCustomEdge: state.isCustomEdge,
         isAnimated: state.isAnimated,
       }),
-    },
-  ),
+    }
+  )
 );
